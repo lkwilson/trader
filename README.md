@@ -37,6 +37,9 @@ nix develop
 # Build both jars and run the in-game tests
 ./gradlew build
 
+# Run the singleplayer test in a real client (needs a display, or xvfb-run)
+./gradlew runClientGameTest
+
 # Run a server, or a singleplayer client, to test the mod
 ./gradlew :mc26:runServer
 ./gradlew :mc26:runClient

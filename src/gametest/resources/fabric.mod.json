@@ -6,6 +6,9 @@
   "entrypoints": {
     "fabric-gametest": [
       "lkwilson.test.TraderGameTest"
+    ],
+    "fabric-client-gametest": [
+      "lkwilson.test.SingleplayerTest"
     ]
   },
   "depends": {
