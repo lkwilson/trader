@@ -13,6 +13,11 @@ fabricApi.configureTests {
 	enableClientGameTests = true
 }
 
+// Fabric's synchronizer fails at random; the test waits for what it needs anyway
+loom.runs.clientGameTest {
+	vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}
+
 sourceSets.gametest {
 	kotlin.srcDir rootProject.file('src/gametest/kotlin')
 	resources.srcDir rootProject.file('src/gametest/resources')
