@@ -42,7 +42,7 @@ subprojects {
 	// Run by .github/workflows/release.yml when a version tag is pushed
 	modrinth {
 		token = System.getenv('MODRINTH_TOKEN')
-		projectId = 'librarian-notifier'
+		projectId = 'trader-lkwilson'
 		versionNumber = project.version.toString()
 		versionName = "${mod_version} for Minecraft ${minecraft_versions.split(',').first()} - ${minecraft_versions.split(',').last()}"
 		versionType = mod_version.contains('-') ? 'beta' : 'release'
