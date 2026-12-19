@@ -1,0 +1,38 @@
+# Publishes to Modrinth and GitHub when a version tag is pushed, e.g.
+#   git tag v2.0.0 && git push origin v2.0.0
+# The tag sets the mod version. A tag with a dash (v2.1.0-rc.1) is a beta.
+
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+      - name: setup jdk
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: build and test
+        run: ./gradlew build "-Pmod_version=${GITHUB_REF_NAME#v}"
+      - name: publish to modrinth
+        run: ./gradlew modrinth "-Pmod_version=${GITHUB_REF_NAME#v}"
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      - name: create github release
+        run: |
+          flags=(--verify-tag --generate-notes)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" mc*/build/libs/*.jar "${flags[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}

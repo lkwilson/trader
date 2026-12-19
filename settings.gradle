@@ -8,3 +8,10 @@ pluginManagement {
 		gradlePluginPortal()
 	}
 }
+
+rootProject.name = 'trader'
+
+// Both build the shared code in src/. Minecraft stopped being obfuscated in
+// 26.1, so one jar can't cover both sides of that change.
+include 'mc1.21'
+include 'mc26'

@@ -22,7 +22,7 @@
 
       devShells.default = pkgs.mkShell {
         buildInputs = with pkgs; [
-          jdk21_headless
+          jdk25_headless
           gradle
         ];
 
