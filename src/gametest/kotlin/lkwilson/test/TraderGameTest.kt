@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.npc.villager.Villager
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -42,7 +43,7 @@ class TraderGameTest {
               )
               villager = spawnVillager(helper)
             }
-            .thenWaitUntil { helper.check(placerMessages.size == 1, "placer not told") }
+            .thenWaitUntil { helper.check(placerMessages.size == 1, "placer not told: ${describe(villager)}") }
             .thenIdle(20)
             .thenExecute {
               println("trader-test placer got: $placerMessages")
@@ -67,6 +68,16 @@ class TraderGameTest {
   // The overload taking a plain string doesn't exist before 1.21.11
   private fun GameTestHelper.check(condition: Boolean, message: String) =
           assertTrue(condition, Component.literal(message))
+
+  /** What a villager is up to, to explain a message that never came. */
+  private fun describe(villager: Villager): String {
+    val brain = villager.brain
+    return "pos=${villager.position()} ticks=${villager.tickCount} removed=${villager.removalReason}" +
+            " profession=${villager.villagerData.profession().unwrapKey().get()}" +
+            " activity=${brain.activeNonCoreActivity}" +
+            " jobSite=${brain.getMemory(MemoryModuleType.JOB_SITE)}" +
+            " potentialJobSite=${brain.getMemory(MemoryModuleType.POTENTIAL_JOB_SITE)}"
+  }
 
   private fun spawnVillager(helper: GameTestHelper): Villager {
     // By name because the constant's class differs between Minecraft versions
