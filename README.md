@@ -10,7 +10,7 @@ server restart, every nearby player is told instead.
 
 # Install
 
-Published on Modrinth as `librarian-notifier`. Put it in the server's `mods`
+Published on Modrinth as `trader-lkwilson`. Put it in the server's `mods`
 folder along with Fabric API and Fabric Language Kotlin. Players don't need to
 install anything. It also works in singleplayer.
 
