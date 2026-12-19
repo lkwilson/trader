@@ -8,6 +8,7 @@ import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.Connection
+import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
@@ -35,18 +36,18 @@ class TraderGameTest {
     helper.startSequence()
             .thenExecute {
               helper.placeAt(placer, ItemStack(Items.LECTERN), lectern.below(), Direction.UP)
-              helper.assertTrue(
+              helper.check(
                       helper.getBlockState(lectern).block == Blocks.LECTERN,
                       "lectern was not placed"
               )
               villager = spawnVillager(helper)
             }
-            .thenWaitUntil { helper.assertTrue(placerMessages.size == 1, "placer not told") }
+            .thenWaitUntil { helper.check(placerMessages.size == 1, "placer not told") }
             .thenIdle(20)
             .thenExecute {
               println("trader-test placer got: $placerMessages")
-              helper.assertTrue(bystanderMessages.isEmpty(), "bystander was told")
-              helper.assertTrue(placerMessages.size == 1, "placer told more than once")
+              helper.check(bystanderMessages.isEmpty(), "bystander was told")
+              helper.check(placerMessages.size == 1, "placer told more than once")
               villager.discard()
               helper.setBlock(lectern, Blocks.AIR)
               // Not placed by a player, so nobody is on record for it
@@ -54,7 +55,7 @@ class TraderGameTest {
               spawnVillager(helper)
             }
             .thenWaitUntil {
-              helper.assertTrue(
+              helper.check(
                       placerMessages.size == 2 && bystanderMessages.size == 1,
                       "nearby players not told"
               )
@@ -62,6 +63,10 @@ class TraderGameTest {
             .thenExecute { println("trader-test bystander got: $bystanderMessages") }
             .thenSucceed()
   }
+
+  // The overload taking a plain string doesn't exist before 1.21.11
+  private fun GameTestHelper.check(condition: Boolean, message: String) =
+          assertTrue(condition, Component.literal(message))
 
   private fun spawnVillager(helper: GameTestHelper): Villager {
     // By name because the constant's class differs between Minecraft versions
