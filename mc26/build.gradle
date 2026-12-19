@@ -10,7 +10,7 @@ dependencies {
 fabricApi.configureTests {
 	createSourceSet = true
 	modId = 'trader-test'
-	enableClientGameTests = false
+	enableClientGameTests = true
 }
 
 sourceSets.gametest {
