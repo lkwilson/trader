@@ -1,14 +1,16 @@
-# Publishes to Modrinth and GitHub when a version tag is pushed, e.g.
-#   git tag v2.0.0 && git push origin v2.0.0
-# The tag sets the mod version. A tag with a dash (v2.1.0-rc.1) is a beta.
+# Publishes to Modrinth and GitHub when a merge to main changes mod_version in
+# gradle.properties to one that hasn't been released. Other merges do nothing.
+# A version with a dash (2.1.0-rc.1) is published as a beta.
 
 name: release
 on:
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions:
   contents: write
+
+concurrency: release
 
 jobs:
   release:
@@ -16,23 +18,40 @@ jobs:
     steps:
       - name: checkout repository
         uses: actions/checkout@v4
+      - name: check for a new version
+        id: version
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          [ -n "$version" ] || { echo "mod_version not found"; exit 1; }
+          tags=$(git ls-remote --tags origin "refs/tags/v$version")
+          if [ -n "$tags" ]; then
+            echo "v$version is already released"
+          else
+            echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          fi
       - name: validate gradle wrapper
+        if: steps.version.outputs.tag
         uses: gradle/actions/wrapper-validation@v4
       - name: setup jdk
+        if: steps.version.outputs.tag
         uses: actions/setup-java@v4
         with:
           java-version: '25'
           distribution: 'microsoft'
       - name: build and test
-        run: ./gradlew build "-Pmod_version=${GITHUB_REF_NAME#v}"
+        if: steps.version.outputs.tag
+        run: ./gradlew build
       - name: publish to modrinth
-        run: ./gradlew modrinth "-Pmod_version=${GITHUB_REF_NAME#v}"
+        if: steps.version.outputs.tag
+        run: ./gradlew modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
       - name: create github release
+        if: steps.version.outputs.tag
         run: |
-          flags=(--verify-tag --generate-notes)
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" mc*/build/libs/*.jar "${flags[@]}"
+          flags=(--target "$GITHUB_SHA" --generate-notes)
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" mc*/build/libs/*.jar "${flags[@]}"
         env:
+          TAG: ${{ steps.version.outputs.tag }}
           GH_TOKEN: ${{ github.token }}

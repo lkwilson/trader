@@ -47,10 +47,8 @@ Minecraft versions.
 
 # Release
 
-Push a version tag. CI builds, tests, and publishes to Modrinth and GitHub
-releases. It needs a `MODRINTH_TOKEN` repository secret with the "Create
-versions" scope.
+Raise `mod_version` in `gradle.properties` and merge to `main`. CI builds, tests,
+publishes to Modrinth and creates the GitHub release and its tag. Merges that
+don't change the version don't release anything.
 
-```
-git tag v2.0.0 && git push origin v2.0.0
-```
+It needs a `MODRINTH_TOKEN` repository secret with the "Create versions" scope.
